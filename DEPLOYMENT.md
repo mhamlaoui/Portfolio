@@ -11,7 +11,7 @@ In your existing project's Settings > Environment Variables, set these for Produ
 | BREVO_API_KEY | Your Brevo API key with transactional email sending permission |
 | CONTACT_FROM | iliesetudes@gmail.com |
 | CONTACT_TO | im.hamlaoui@gmail.com |
-| SITE_ORIGIN | Your exact public HTTPS website origin, for example https://your-portfolio.vercel.app |
+| SITE_ORIGIN | Your exact public HTTPS website origin, for example https://ilias-hamlaoui.com |
 
 SITE_ORIGIN must match the URL visitors use, with no trailing slash or path. Use your custom domain if that is the public address. Other origins, including preview URLs, are rejected. Keep the key server-side; do not give it a public frontend prefix or commit it.
 
