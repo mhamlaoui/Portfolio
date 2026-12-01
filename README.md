@@ -1,27 +1,40 @@
 # Portfolio — Ilias Hamlaoui
 
-Static HTML/CSS/JavaScript terminal-style portfolio (Tokyo Night theme, interactive command palette, lattice background) with French and English content, local fonts and project images, and a Node.js contact endpoint.
+Live: **https://www.ilias-hamlaoui.com**
 
-## Run locally
+Terminal-style portfolio built with **React 19 + Vite**: Tokyo Night theme, interactive command palette (`/help`, `/pqc`, `/security`…), animated lattice background, French/English, and a hardened serverless contact form (Vercel → Brevo → Gmail).
 
-Use Node 24:
+## Structure
+
+```
+index.html, confidentialite.html, mentions-legales.html, 404.html   Vite entry pages
+src/
+  main.jsx, App.jsx, lang.jsx        app shell + FR/EN context
+  components/                        TopBar, Terminal, Lattice, Profile, Projects, Contact, Footer
+  data/content.js                    all page text, both languages
+  styles/app.css                     theme and layout
+static/                              served as-is: images, fonts, PDF, theme.js
+api/contact.js → server/contact.js   the only server endpoint
+scripts/check-dist.mjs               post-build secret / inline-code scan
+tests/                               API tests + static security tests
+```
+
+## Run locally (Node 24)
 
 ```sh
 npm ci
-npm test
-npm run dev
+npm run dev      # hot-reload dev server (frontend only)
+npm test         # 33 tests: API behaviour + security checks
+npm run build    # production build + dist scan
+npm run serve    # preview dist/ with the production headers and the API at http://127.0.0.1:8765
 ```
 
-Open http://127.0.0.1:8765. The preview serves only the public build with security headers. Contact submissions report unavailable until the production services and origin are configured; no local fake success is displayed.
+The contact form answers "unavailable" locally unless the production configuration matches — no fake success.
 
-## Production
+## Deploy
 
-Read [DEPLOYMENT.md](DEPLOYMENT.md) and `.env.example`. The recommended setup is Vercel (Paris function), Brevo transactional email, and the existing Gmail inbox. The published `public/` directory excludes server source, secrets, tests and older CV assets. The API is deployed separately from `api/contact.js`.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the four Vercel environment variables, and [SECURITY.md](SECURITY.md) for how the API key is protected and how each OWASP Top 10:2025 category is handled.
 
 ## Content
 
-The supplied profile is the basis for M1 CRYPTIS, Doumassi and education information. It is downloadable unchanged. Project screenshots were supplied by the owner. Virus is described from its local C/GTK source and explicitly labelled a prototype. Its thumbnail is an AI-generated conceptual illustration, labelled as an illustration rather than an application screenshot. The supplied portrait is displayed unchanged; the profile preview is rendered from the first page of the downloadable PDF.
-
-## Privacy and security
-
-No analytics, tracking embeds or external font/icon/flag requests. Deliberately selected language and light/dark appearance preferences are stored locally for up to 180 days. System appearance follows the device without saving a theme preference. Privacy/legal pages are linked at the form and footer. The contact API validates input, restricts origins, checks a honeypot, prevents concurrent browser submissions, and sends only plain text to a fixed recipient. See the deployment guide for operator obligations, provider retention/transfers and remaining live verification.
+Profile information comes from the supplied CV. Project screenshots were supplied by the owner; the Virus thumbnail is a conceptual illustration. No analytics, no trackers, no external fonts or scripts. Language and theme choices are stored locally for up to 180 days.

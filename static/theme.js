@@ -15,17 +15,20 @@
   }
   apply();
   system.addEventListener('change', apply);
+  function set(value) {
+    preference = ['light', 'dark'].includes(value) ? value : 'system';
+    try {
+      if (preference === 'system') localStorage.removeItem('portfolio-theme');
+      else localStorage.setItem('portfolio-theme', JSON.stringify({ value: preference, expires: Date.now() + 180 * 86400000 }));
+    } catch { /* Preference still works for this page. */ }
+    apply();
+  }
+  // Read-only handle used by the React app (and the static pages below).
+  Object.defineProperty(window, 'portfolioTheme', { value: Object.freeze({ get: () => preference, set }), writable: false });
   document.addEventListener('DOMContentLoaded', () => {
     const select = document.getElementById('theme-select');
     if (!select) return;
     select.value = preference;
-    select.addEventListener('change', () => {
-      preference = select.value;
-      try {
-        if (preference === 'system') localStorage.removeItem('portfolio-theme');
-        else localStorage.setItem('portfolio-theme', JSON.stringify({ value: preference, expires: Date.now() + 180 * 86400000 }));
-      } catch { /* Preference still works for this page. */ }
-      apply();
-    });
+    select.addEventListener('change', () => set(select.value));
   });
 })();

@@ -3,11 +3,22 @@ const fs = require('node:fs');
 const path = require('node:path');
 const contact = require('../api/contact');
 const config = require('../vercel.json');
-const root = path.resolve(__dirname, '../public');
-const mime = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.woff2':'font/woff2', '.pdf':'application/pdf', '.ttf':'font/ttf', '.txt':'text/plain; charset=utf-8' };
+// Local production preview: serves dist/ with the same headers as vercel.json, plus the API.
+// Run `npm run build` first, then `npm run serve`.
+const root = path.resolve(__dirname, '../dist');
+const mime = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.woff2':'font/woff2', '.pdf':'application/pdf', '.txt':'text/plain; charset=utf-8' };
 const server = http.createServer(async (req,res) => {
-  for (const {key,value} of config.headers[0].headers) {
-    if (key !== 'Strict-Transport-Security') res.setHeader(key,value);
+  for (const rule of config.headers) {
+    const re = new RegExp('^' + rule.source.replace('(.*)', '.*') + '$');
+    if (!re.test(req.url.split('?')[0])) continue;
+    for (const {key,value} of rule.headers) {
+      if (key === 'Strict-Transport-Security' || (key === 'Content-Security-Policy' && value.includes('upgrade-insecure'))) {
+        if (key === 'Strict-Transport-Security') continue;
+        res.setHeader(key, value.replace('; upgrade-insecure-requests', '')); // plain-HTTP localhost
+        continue;
+      }
+      res.setHeader(key,value);
+    }
   }
   let pathname;
   try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }

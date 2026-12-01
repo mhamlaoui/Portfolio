@@ -4,7 +4,7 @@ const { createContactHandler } = require('../server/contact');
 
 const baseEnv = {
   SITE_ORIGIN:'https://portfolio.example',
-  BREVO_API_KEY:'test-key', CONTACT_FROM:'sender@example.com', CONTACT_TO:'owner@example.com'
+  BREVO_API_KEY:'xkeysib-'+'a1b2c3d4'.repeat(8)+'-TESTONLY', CONTACT_FROM:'sender@example.com', CONTACT_TO:'owner@example.com'
 };
 function fixture(options = {}) {
   const calls = [];
@@ -14,7 +14,7 @@ function fixture(options = {}) {
     const status = options.providerStatus || 201;
     return {ok:status < 300,status,json:async()=> options.badResponse ? {} : {messageId:'<accepted@example.com>'}};
   };
-  const handler = createContactHandler({env:{...baseEnv,...options.env},fetchImpl});
+  const handler = createContactHandler({env:options.envObject||{...baseEnv,...options.env},fetchImpl});
   const invoke = async (changes={}) => {
     const req = {
       method:'POST', headers:{origin:baseEnv.SITE_ORIGIN,'content-type':'application/json',
@@ -25,7 +25,7 @@ function fixture(options = {}) {
     };
     req.headers = {origin:baseEnv.SITE_ORIGIN,'content-type':'application/json','sec-fetch-site':'same-origin',
       'x-vercel-forwarded-for':'192.0.2.10',...changes.headers};
-    const res = {headers:{},setHeader(k,v){this.headers[k]=v;},end(value){this.body=JSON.parse(value);}};
+    const res = {headers:{},writableEnded:false,setHeader(k,v){this.headers[k]=v;},end(value){this.writableEnded=true;this.body=JSON.parse(value);}};
     await handler(req,res); return res;
   };
   return {invoke,calls};
@@ -62,7 +62,7 @@ test('optional name and subject; Unicode message remains intact',async()=>{
   const {invoke}=fixture();assert.equal((await invoke({body:{email:'a@example.com',message:'Bonjour مرحبا — voici mon message.'}})).statusCode,200);
 });
 test('missing or invalid required configuration blocks sending',async()=>{
-  for(const env of [{BREVO_API_KEY:''},{SITE_ORIGIN:'http://insecure.example'},{SITE_ORIGIN:'https://portfolio.example/'},{CONTACT_FROM:'invalid'},{CONTACT_TO:''}]) {
+  for(const env of [{BREVO_API_KEY:''},{BREVO_API_KEY:'test-key'},{BREVO_API_KEY:'xsmtpsib-'+'a'.repeat(40)},{SITE_ORIGIN:'http://insecure.example'},{SITE_ORIGIN:'https://portfolio.example/'},{CONTACT_FROM:'invalid'},{CONTACT_TO:''}]) {
     const {invoke,calls}=fixture({env});assert.equal((await invoke()).statusCode,503);assert.equal(calls.length,0);
   }
 });
@@ -79,10 +79,36 @@ test('timeout reports uncertain without automatically resending',async()=>{
 });
 test('provider rejection is not success and reveals no secrets',async()=>{
   const {invoke,calls}=fixture({providerStatus:401});const r=await invoke();assert.equal(r.statusCode,503);
-  assert.equal(r.body.success,false);assert.equal(calls.length,1);assert.ok(!JSON.stringify(r.body).includes('test-key'));
+  assert.equal(r.body.success,false);assert.equal(calls.length,1);assert.ok(!JSON.stringify(r.body).includes('xkeysib-'));
 });
 test('provider 5xx or missing receipt cannot report successful sending',async()=>{
   for(const options of [{providerStatus:500},{badResponse:true}]) {
     const {invoke}=fixture(options);const r=await invoke();assert.equal(r.statusCode,502);assert.equal(r.body.code,'uncertain');
   }
+});
+
+test('rate limit: sixth request from the same IP within 15 minutes is refused without calling Brevo',async()=>{
+  const {invoke,calls}=fixture();
+  for(let i=0;i<5;i++) assert.equal((await invoke()).statusCode,200);
+  const r=await invoke(); assert.equal(r.statusCode,429); assert.equal(r.body.code,'limited'); assert.equal(calls.length,5);
+  assert.equal((await invoke({headers:{'x-vercel-forwarded-for':'198.51.100.7'}})).statusCode,200);
+});
+test('unexpected internal error returns a generic answer and leaks nothing',async()=>{
+  const env={...baseEnv}; Object.defineProperty(env,'SITE_ORIGIN',{get(){throw new Error('boom with secret '+baseEnv.BREVO_API_KEY);}});
+  const {invoke,calls}=fixture({envObject:env});
+  const r=await invoke(); assert.ok([500,503].includes(r.statusCode)); assert.equal(r.body.success,false);
+  assert.ok(!JSON.stringify(r.body).includes('boom')); assert.equal(calls.length,0);
+});
+test('logs contain only an outcome code: no key, email, message or IP',async()=>{
+  const lines=[]; const original=console.log; console.log=(...a)=>lines.push(a.join(' '));
+  try {
+    const {invoke}=fixture({providerStatus:401}); await invoke();
+    const {invoke:inv2}=fixture(); await inv2({headers:{origin:'https://attacker.example'}});
+  } finally { console.log=original; }
+  const all=lines.join('\n'); assert.ok(lines.length>=2);
+  for(const secret of ['xkeysib-','visitor@example.com','Bonjour','192.0.2.10','attacker']) assert.ok(!all.includes(secret),secret);
+});
+test('the key is only ever sent to the fixed Brevo host with redirects disabled',async()=>{
+  const {invoke,calls}=fixture(); await invoke();
+  assert.equal(calls.length,1); assert.equal(new URL(calls[0].url).host,'api.brevo.com'); assert.equal(calls[0].init.redirect,'error');
 });

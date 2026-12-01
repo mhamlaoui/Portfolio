@@ -1,14 +1,16 @@
+# Secrets: never commit. Set them in Vercel > Settings > Environment Variables.
 .env
-.vscode/
+.env.*
+!.env.example
+
 node_modules/
 dist/
 build/
-*.log
-
-.env.*
-!.env.example
 public/
 .vercel/
+.vscode/
 .idea/
+*.log
+
 # Old CVs: kept locally, not published
-assets/docs/Cv-*
+static/docs/Cv-*
