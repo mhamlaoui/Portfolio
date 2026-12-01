@@ -52,7 +52,7 @@ export default function Profile() {
           <div className="hero-actions">
             <a className="btn btn-solid" href="#terminal">❯ ./OPEN_TERMINAL</a>
             <a className="btn" href={LINKS.github} target="_blank" rel="noopener noreferrer">GITHUB -&gt;</a>
-            <a className="btn" href={LINKS.cv} target="_blank" rel="noopener">{p.pdf}</a>
+            <a className="btn" href={LINKS.cv} target="_blank" rel="noopener noreferrer">{p.pdf}</a>
           </div>
         </div>
         <figure className="hero-portrait">

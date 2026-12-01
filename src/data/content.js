@@ -5,7 +5,6 @@
 export const LINKS = {
   github: 'https://github.com/mhamlaoui',
   linkedin: 'https://www.linkedin.com/in/ilias-hamlaoui-15932b3a4',
-  pqc: 'https://github.com/mhamlaoui/pcq-harness',
   cv: '/docs/Profile-Ilias-Hamlaoui.pdf',
   email: 'im.hamlaoui@gmail.com',
   phone: '+33780427784',
@@ -71,30 +70,120 @@ export const content = {
       ]
     },
     projects: {
-      title: 'PROJETS SÉLECTIONNÉS',
-      pqc: {
-        cat: 'POST-QUANTIQUE · CRYPTO',
-        desc: 'Banc de test qui vérifie si dix implémentations de ML-KEM (512, 768, 1024) respectent les vecteurs NIST ACVP, échangent des clés entre elles et valident correctement leurs entrées. Exécution reproductible dans Docker, hors réseau, résultats vérifiés en CI.',
-        suites: [
-          ['A · Conformité NIST', '30 échecs PQClean sur deux contrôles de clé', ''],
-          ['B · Interopérabilité', 'secrets partagés identiques dans 183 100 essais', 'green'],
-          ['C · Validation des entrées', '3 failles déjà documentées re-détectées', '']
-        ]
+      "title": "PROJETS SÉLECTIONNÉS",
+      "toggle": "cat case-study.md",
+      "labels": {
+        "problem": "problème:",
+        "built": "réalisé:",
+        "role": "rôle:",
+        "outcome": "résultat:",
+        "limits": "limites:"
       },
-      list: [
-        { name: 'Virus', repo: 'virus-compagnon', img: '/img/virus-cover.webp', w: 1200, h: 800, cat: 'SYSTÈMES · C', color: 'red', metric: 'prototype',
-          desc: 'Prototype en C/GTK associant une visionneuse d’images à l’exploration des exécutables d’un répertoire. Inclut des utilitaires de chiffrement de Vigenère, de conversion de bases et de statistiques de texte.',
-          tags: ['C', 'GTK', 'POSIX'], alt: 'Virus — illustration du projet' },
-        { name: 'Cyber360', repo: 'CyberSecurity360', img: '/img/cyber360.webp', w: 1200, h: 675, cat: 'DATA · SECURITY', color: 'green', metric: 'dashboard',
-          desc: 'Visualisation de cyberattaques et modèle d’IA pour estimer les pertes financières associées.',
-          tags: ['Python', 'Flask', 'Pandas', 'Power BI'], alt: 'Cyber360 — tableau de bord' },
-        { name: 'CoCoVoit', repo: 'CocoLaRochelle', img: '/img/cocovoit.webp', w: 1076, h: 825, cat: 'WEB APP', color: 'blue', metric: 'full-stack',
-          desc: 'Plateforme de covoiturage pour La Rochelle : API backend, gestion des trajets et authentification.',
-          tags: ['PHP', 'SQL', 'JavaScript', 'Git'], alt: 'CoCoVoit — recherche de trajet' },
-        { name: 'Immersion', repo: 'immersion', img: '/img/immersion.webp', w: 927, h: 585, cat: 'JEU VIDÉO', color: 'orange', metric: 'lead dev · scrum',
-          desc: 'Jeu de plateforme 2D développé en équipe. Rôle de lead developer et de Scrum Master.',
-          tags: ['Unity', 'C#', 'Trello'], alt: 'Immersion — jeu de plateforme 2D' }
-      ]
+      "evidence": "preuves:",
+      "readme": "README complet sur GitHub",
+      "newTab": "(nouvel onglet)",
+      "caseOf": "Étude de cas :",
+      "items": {
+        "pqc-harness": {
+          "cat": "POST-QUANTIQUE · CRYPTO",
+          "metric": "183 100 / 183 100 ✓",
+          "desc": "Teste dix implémentations de ML-KEM face aux vecteurs NIST : 183 100 échanges de clés croisés concordants, trois failles connues re-détectées.",
+          "study": {
+            "problem": "Les bibliothèques ML-KEM respectent-elles les vecteurs officiels du NIST, s'accordent-elles entre elles, et rejettent-elles les mêmes entrées malformées ?",
+            "built": "Un banc de test qui pilote dix implémentations en ML-KEM-512, 768 et 1024 via des adaptateurs, sur trois suites : conformité NIST, interopérabilité et validation des entrées. Il tourne hors réseau dans Docker, et la CI rejette toute modification des résultats versionnés.",
+            "role": "Projet solo : j'ai conçu les contrôles et vérifié les résultats.",
+            "outcome": [
+              "Secrets partagés identiques dans les 183 100 essais d'interopérabilité.",
+              "Trois failles de validation connues re-détectées (PQClean, Bouncy Castle 1.85) ; aucun nouvel écart."
+            ],
+            "limits": [
+              "Couvre seulement les versions épinglées et les entrées testées ; résistance temporelle, usage en production et validation formelle sont hors périmètre."
+            ]
+          },
+          "suites": [
+            [
+              "A · Conformité NIST",
+              "30 échecs PQClean sur deux contrôles de clé",
+              ""
+            ],
+            [
+              "B · Interopérabilité",
+              "secrets partagés identiques dans 183 100 essais",
+              "green"
+            ],
+            [
+              "C · Validation des entrées",
+              "3 failles déjà documentées re-détectées",
+              ""
+            ]
+          ]
+        },
+        "virus": {
+          "cat": "SYSTÈMES · C",
+          "metric": "solo · prototype",
+          "desc": "Visionneuse d'images C/GTK qui liste les exécutables d'un répertoire et signale les marqueurs de virus compagnon ; plus un chiffrement par décalage.",
+          "alt": "Illustration du projet Virus",
+          "study": {
+            "problem": "Exercice scolaire sur la technique du virus compagnon : comment un programme peut-il repérer des exécutables associés à un jumeau caché ?",
+            "built": "Une visionneuse d'images GTK qui parcourt le répertoire courant, liste ses exécutables et signale ceux qui ont un jumeau .old, le marqueur du virus compagnon. Outils C séparés : chiffrement par décalage avec interface GTK, division euclidienne et calcul de moyenne.",
+            "role": "Projet scolaire réalisé seul.",
+            "outcome": [
+              "Prototype de détection fonctionnel, exécuté en local."
+            ],
+            "limits": [
+              "Détection uniquement : le dépôt ne contient aucun code de propagation ni d'infection."
+            ]
+          }
+        },
+        "cyber360": {
+          "cat": "DATA · SÉCURITÉ",
+          "metric": "équipe de 5 · exécution locale",
+          "desc": "Projet d'équipe : tableau de bord Flask des cyberattaques mondiales, avec un chatbot Llama local et un modèle d'estimation des pertes.",
+          "alt": "Tableau de bord Cyber360",
+          "study": {
+            "problem": "Donner aux organisations une vision claire des tendances mondiales des cyberattaques pour prioriser les points faibles.",
+            "built": "Une application web Flask : carte interactive des attaques, graphiques filtrables, chatbot Llama 3.2 1B local, et modèle estimant la perte financière par utilisateur touché à partir d'un jeu de données Kaggle public.",
+            "role": "Équipe de cinq. Ma part : préparation des données et modèle d'estimation des pertes (RandomForest, scikit-learn).",
+            "outcome": [
+              "Application fonctionnelle en local, sources de données documentées."
+            ],
+            "limits": [
+              "Des moyennes par catégorie ont été calculées sur tout le jeu de données avant la séparation entraînement/test (fuite de la cible) : aucun score cité."
+            ]
+          }
+        },
+        "cocovoit": {
+          "cat": "APPLICATION WEB",
+          "metric": "équipe · full-stack",
+          "desc": "Projet universitaire en équipe : covoiturage PHP/PostgreSQL pour La Rochelle, avec recherche de trajets, réservations et mots de passe hachés.",
+          "alt": "CoCoVoit, recherche de trajet",
+          "study": {
+            "problem": "Les habitants de La Rochelle n'avaient pas de moyen local simple de partager leurs trajets en voiture.",
+            "built": "Une application PHP rendue côté serveur sur PostgreSQL, en modèles, contrôleurs et vues : recherche et publication de trajets, réservations, profils, changement de mot de passe. Mots de passe stockés avec password_hash, connexion par sessions, cartes Leaflet sur les trajets.",
+            "role": "Projet de L2 en équipe (2024). J'ai travaillé en full-stack : back end PHP et pages front end.",
+            "outcome": [
+              "Application fonctionnelle exécutée en local, avec une installation documentée."
+            ]
+          }
+        },
+        "immersion": {
+          "cat": "JEU VIDÉO",
+          "metric": "équipe · jouable",
+          "desc": "Plateforme 2D Unity/C# en équipe : projectiles, trois modes de difficulté, santé, game over, menus, audio. Lead developer et Scrum Master.",
+          "alt": "Immersion, jeu de plateforme 2D",
+          "study": {
+            "problem": "Projet d'équipe : un jeu de plateforme 2D complet sous Unity, avec gameplay, difficulté, menus et son.",
+            "built": "Déplacements et escalade, projectiles à tir automatique, trois modes de difficulté ajustant vitesse et dégâts des projectiles, santé, points de contrôle et game over, menus d'accueil, pause et paramètres avec musiques et bruitages, le tout en C#.",
+            "role": "Lead developer et Scrum Master dans un projet d'équipe.",
+            "outcome": [
+              "Jeu jouable, trois modes de difficulté."
+            ],
+            "limits": [
+              "L'essentiel des graphismes vient de packs d'assets tiers ; le travail montré ici est le code et la logique de jeu."
+            ]
+          }
+        }
+      }
     },
     contact: {
       title: 'ON SE CONNECTE ?',
@@ -175,30 +264,120 @@ export const content = {
       ]
     },
     projects: {
-      title: 'SELECTED PROJECTS',
-      pqc: {
-        cat: 'POST-QUANTUM · CRYPTO',
-        desc: 'Test harness that checks whether ten ML-KEM implementations (512, 768, 1024) match NIST ACVP vectors, exchange keys with each other, and validate their inputs correctly. Reproducible offline Docker run, results checked in CI.',
-        suites: [
-          ['A · NIST conformance', '30 PQClean failures across two key checks', ''],
-          ['B · Interoperability', 'shared secrets matched in 183,100 trials', 'green'],
-          ['C · Input validation', '3 known gaps independently re-detected', '']
-        ]
+      "title": "SELECTED PROJECTS",
+      "toggle": "cat case-study.md",
+      "labels": {
+        "problem": "problem:",
+        "built": "built:",
+        "role": "role:",
+        "outcome": "outcome:",
+        "limits": "limits:"
       },
-      list: [
-        { name: 'Virus', repo: 'virus-compagnon', img: '/img/virus-cover.webp', w: 1200, h: 800, cat: 'SYSTEMS · C', color: 'red', metric: 'prototype',
-          desc: 'C/GTK prototype pairing an image viewer with exploration of a directory’s executables. Also ships Vigenère cipher, base-conversion and text-statistics utilities.',
-          tags: ['C', 'GTK', 'POSIX'], alt: 'Virus — project illustration' },
-        { name: 'Cyber360', repo: 'CyberSecurity360', img: '/img/cyber360.webp', w: 1200, h: 675, cat: 'DATA · SECURITY', color: 'green', metric: 'dashboard',
-          desc: 'Cyber-attack visualisation with an AI model estimating the associated financial losses.',
-          tags: ['Python', 'Flask', 'Pandas', 'Power BI'], alt: 'Cyber360 — dashboard' },
-        { name: 'CoCoVoit', repo: 'CocoLaRochelle', img: '/img/cocovoit.webp', w: 1076, h: 825, cat: 'WEB APP', color: 'blue', metric: 'full-stack',
-          desc: 'Carpooling platform for La Rochelle: backend API, ride management and authentication.',
-          tags: ['PHP', 'SQL', 'JavaScript', 'Git'], alt: 'CoCoVoit — ride search' },
-        { name: 'Immersion', repo: 'immersion', img: '/img/immersion.webp', w: 927, h: 585, cat: 'GAME', color: 'orange', metric: 'lead dev · scrum',
-          desc: '2D platformer built as a team. Lead developer and Scrum Master.',
-          tags: ['Unity', 'C#', 'Trello'], alt: 'Immersion — 2D platformer' }
-      ]
+      "evidence": "evidence:",
+      "readme": "Full README on GitHub",
+      "newTab": "(new tab)",
+      "caseOf": "Case study:",
+      "items": {
+        "pqc-harness": {
+          "cat": "POST-QUANTUM · CRYPTO",
+          "metric": "183,100 / 183,100 ✓",
+          "desc": "Tests ten ML-KEM implementations against NIST vectors: 183,100 cross-library key exchanges matched, three known validation gaps re-detected.",
+          "study": {
+            "problem": "Do ML-KEM libraries agree with NIST's official test vectors, with each other, and on which malformed inputs to reject?",
+            "built": "A harness that drives ten implementations at ML-KEM-512, 768 and 1024 through adapters in three suites: NIST conformance, interoperability and input validation. It runs offline in Docker, and CI rejects any change to the checked-in results.",
+            "role": "Solo project: I designed the checks and verified the results.",
+            "outcome": [
+              "Shared secrets matched in all 183,100 interoperability trials.",
+              "Three known validation gaps re-detected in PQClean and Bouncy Castle 1.85; no new deviations."
+            ],
+            "limits": [
+              "Covers the pinned versions and tested inputs only; timing resistance, production suitability and formal validation are out of scope."
+            ]
+          },
+          "suites": [
+            [
+              "A · NIST conformance",
+              "30 PQClean failures across two key checks",
+              ""
+            ],
+            [
+              "B · Interoperability",
+              "shared secrets matched in 183,100 trials",
+              "green"
+            ],
+            [
+              "C · Input validation",
+              "3 known gaps independently re-detected",
+              ""
+            ]
+          ]
+        },
+        "virus": {
+          "cat": "SYSTEMS · C",
+          "metric": "solo · prototype",
+          "desc": "C/GTK image viewer that lists a directory's executables and flags companion-virus markers; plus small C tools, including a shift cipher.",
+          "alt": "Virus project illustration",
+          "study": {
+            "problem": "School exercise on the companion-virus technique: how could a program spot executables that have been paired with a hidden twin?",
+            "built": "A GTK image viewer that scans the current directory, lists its executables and flags any with a .old twin, the companion-virus marker. Separate C tools: a shift cipher with a GTK interface, Euclidean division and a grade average.",
+            "role": "Solo school project.",
+            "outcome": [
+              "Working detection prototype that runs locally."
+            ],
+            "limits": [
+              "Detection only: there is no propagation or infection code in the repository."
+            ]
+          }
+        },
+        "cyber360": {
+          "cat": "DATA · SECURITY",
+          "metric": "team of 5 · runs locally",
+          "desc": "Team project: Flask dashboard mapping global cyber-attacks, with a local Llama chatbot and a financial-loss estimation model.",
+          "alt": "Cyber360 dashboard",
+          "study": {
+            "problem": "Give organisations a clear view of global cyber-attack trends so they can prioritise the weak points to reinforce.",
+            "built": "A Flask web app with an interactive attack map, filterable charts, a local Llama 3.2 1B chatbot, and a model estimating financial loss per affected user from a public Kaggle dataset.",
+            "role": "Team of five. My part: data preparation and the loss-estimation model (RandomForest, scikit-learn).",
+            "outcome": [
+              "Working app that runs locally, data sources documented."
+            ],
+            "limits": [
+              "Per-category averages were computed on the full dataset before the train/test split (target leakage), so no model score is quoted."
+            ]
+          }
+        },
+        "cocovoit": {
+          "cat": "WEB APP",
+          "metric": "team · full-stack",
+          "desc": "Team university project: a PHP/PostgreSQL carpooling web app for La Rochelle with trip search, bookings and hashed-password accounts.",
+          "alt": "CoCoVoit ride search",
+          "study": {
+            "problem": "La Rochelle residents had no simple local way to share car trips.",
+            "built": "A server-rendered PHP app on PostgreSQL, split into models, controllers and views: trip search and publishing, bookings, profiles, password changes. Passwords stored with password_hash, login via sessions, Leaflet maps on trip pages.",
+            "role": "Team L2 project (2024). I worked full-stack: PHP back end and front-end pages.",
+            "outcome": [
+              "Working app that runs locally, with a documented setup."
+            ]
+          }
+        },
+        "immersion": {
+          "cat": "GAME",
+          "metric": "team · playable",
+          "desc": "Team Unity/C# 2D platformer: projectile combat, three difficulty modes, health and game over, menus, audio. Lead developer and Scrum Master.",
+          "alt": "Immersion 2D platformer",
+          "study": {
+            "problem": "Team project: a complete 2D platformer in Unity with gameplay, difficulty settings, menus and sound.",
+            "built": "Player movement and climbing, auto-firing projectiles, three difficulty modes that scale projectile speed and damage, health, checkpoints and game over, plus main, pause and settings menus with music and sound effects, all in C#.",
+            "role": "Lead developer and Scrum Master in a team project.",
+            "outcome": [
+              "Playable game with three difficulty modes."
+            ],
+            "limits": [
+              "Most of the art comes from third-party asset packs; the work shown here is the code and game logic."
+            ]
+          }
+        }
+      }
     },
     contact: {
       title: 'LET’S CONNECT',

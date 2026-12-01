@@ -32,10 +32,11 @@ test('A04 secrets: env files are git-ignored and none are committed', () => {
   assert.deepEqual(committed, []);
 });
 
-test('A01 tabnabbing: every target="_blank" link sets rel=noopener', () => {
+test('A01 tabnabbing: every target="_blank" link sets rel=noopener noreferrer', () => {
   for (const file of frontend.filter(f => f.endsWith('.jsx'))) {
     for (const tag of read(file).match(/<a\b[^>]*target=["{][^>]*>/g) || []) {
       assert.match(tag, /rel=["'][^"']*noopener/, `${file}: ${tag}`);
+      assert.match(tag, /rel=["'][^"']*noreferrer/, `${file}: ${tag}`);
     }
   }
 });
@@ -67,4 +68,12 @@ test('A03 supply chain: exact dependency versions and a committed lockfile', () 
     assert.match(version, /^\d+\.\d+\.\d+$/, `${name} must be pinned, got ${version}`);
   }
   assert.ok(fs.existsSync(path.join(root, 'package-lock.json')));
+});
+
+test('A02/A05: no inline style props and no markdown/HTML-parser packages in the frontend', () => {
+  for (const file of frontend) {
+    const text = read(file);
+    assert.ok(!/style=\{/.test(text), `${file} uses an inline style prop`);
+    assert.ok(!/from ['"](marked|markdown-it|remark|rehype|react-markdown|dompurify|html-react-parser|showdown)/.test(text), `${file} imports a markdown/HTML parser`);
+  }
 });

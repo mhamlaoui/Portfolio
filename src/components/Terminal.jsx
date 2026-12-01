@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLang } from '../lang.jsx';
 import { LINKS } from '../data/content.js';
+import { FEATURED, repoUrl } from '../data/projects.js';
 
 const MAX_INPUT = 120;   // hard cap on what a visitor can type
 const MAX_LINES = 200;   // keep the log from growing forever
@@ -25,9 +26,9 @@ function buildCommands(lang, setLang) {
     '/projects': { desc: t('projets sélectionnés', 'selected projects'),
       run: () => { scrollTo('projects'); return [
         { k: 'pqc-harness', v: t('matrice de conformité ML-KEM (10 implémentations)', 'ML-KEM conformance matrix (10 implementations)') },
-        { k: 'virus', v: t('prototype C/GTK + utilitaires crypto', 'C/GTK prototype + crypto utilities') },
-        { k: 'cyber360', v: t('visualisation de cyberattaques', 'cyber-attack visualisation') },
-        { k: 'cocovoit', v: t('covoiturage, PHP/SQL', 'carpooling, PHP/SQL') },
+        { k: 'virus', v: t('détecteur de virus compagnon en C/GTK', 'C/GTK companion-virus detector') },
+        { k: 'cyber360', v: t('dashboard de cyberattaques, équipe de 5 (données + modèle)', 'cyber-attack dashboard, team of 5 (data + model)') },
+        { k: 'cocovoit', v: t('covoiturage PHP/PostgreSQL, full-stack en équipe', 'PHP/PostgreSQL carpooling, full-stack in a team') },
         { k: 'immersion', v: t('jeu 2D Unity, lead dev', '2D Unity game, lead dev') }]; } },
     '/pqc': { desc: t('résultats de pqc-harness', 'pqc-harness results'),
       run: () => [
@@ -35,7 +36,7 @@ function buildCommands(lang, setLang) {
         { k: 'A · NIST', v: t('PQClean : 30 échecs de vecteurs (2 contrôles de clé)', 'PQClean: 30 vector failures (2 key checks)') },
         { k: 'B · interop', v: t('183 100 / 183 100 secrets partagés identiques', '183,100 / 183,100 shared secrets matched') },
         { k: 'C · validation', v: t('3 failles connues re-détectées', '3 known gaps re-detected') },
-        { link: LINKS.pqc, label: 'github.com/mhamlaoui/pcq-harness' }] },
+        { link: repoUrl(FEATURED.repo), label: `github.com/mhamlaoui/${FEATURED.repo}` }] },
     '/experience': { desc: t('expérience professionnelle', 'work experience'),
       run: () => { scrollTo('profile'); return [{ k: '2026', v: t('Ingénieur Full Stack — Doumassi, Paris (avr.–juin)', 'Full-Stack Engineer — Doumassi, Paris (Apr–Jun)') }]; } },
     '/education': { desc: t('formation', 'education'),

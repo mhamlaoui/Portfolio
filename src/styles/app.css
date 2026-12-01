@@ -405,3 +405,42 @@ body > footer:not(.footer) { border-top: 1px solid var(--line); font-size: .8rem
 
 /* React renders each info row as <div><dt/><dd/></div>; keep the two-column grid */
 .info-row { display: contents; }
+
+/* ---------- project case studies (native <details>) ---------- */
+.proj-grid { align-items: start; }               /* opening one card never stretches its neighbour */
+.case { border-top: 1px dashed var(--line); padding-top: .5rem; }
+.case-toggle {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: .55rem;
+  min-height: 44px; padding: 0 .2rem; border-radius: 6px;
+  font-size: .82rem; color: var(--fg-2);
+}
+.case-toggle::-webkit-details-marker { display: none; }
+.case-toggle:hover { color: var(--blue); }
+.case-toggle:focus-visible { outline: 2px solid var(--magenta); outline-offset: 3px; }
+.case-mark::before { content: "[+]"; color: var(--magenta); font-weight: 700; }
+.case[open] > .case-toggle .case-mark::before { content: "[–]"; }
+.case[open] > .case-toggle { color: var(--fg); }
+.case-panel { padding: .4rem 0 .6rem; }
+.case-list { margin: 0; display: grid; gap: .55rem; }
+.case-row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .8rem; }
+.case-row dt { color: var(--magenta); font-size: .78rem; padding-top: .15rem; }
+.case-row dd { margin: 0; color: var(--fg-2); font-family: "Manrope", system-ui, sans-serif; font-size: .92rem; line-height: 1.6; min-width: 0; }
+.case-row ul { margin: 0; padding: 0; list-style: none; }
+.case-row li { position: relative; padding-left: 1rem; margin-bottom: .2rem; }
+.case-row li::before { content: "▸"; position: absolute; left: 0; color: var(--blue); }
+.case-evidence a { font-family: "JetBrains Mono", Consolas, ui-monospace, monospace; font-size: .8rem; word-break: break-all; }
+.case-readme { display: inline-block; margin-top: .7rem; font-size: .82rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .case[open] .case-panel { animation: case-in .18s ease-out; }
+}
+@keyframes case-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .proj:hover, .exp-card:hover { transform: none; }
+  .proj:hover .proj-img img { transform: none; }
+}
+@media (max-width: 560px) {
+  .case-row { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+}
+@media print {
+  .case-panel { display: block; }
+}
