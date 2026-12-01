@@ -1,6 +1,6 @@
 # Portfolio — Ilias Hamlaoui
 
-Static HTML/CSS/JavaScript portfolio with French, English, German and Spanish content, local fonts and project images, and a Node.js contact endpoint.
+Static HTML/CSS/JavaScript terminal-style portfolio (Tokyo Night theme, interactive command palette, lattice background) with French and English content, local fonts and project images, and a Node.js contact endpoint.
 
 ## Run locally
 

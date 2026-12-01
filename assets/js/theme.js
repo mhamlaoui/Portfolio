@@ -11,7 +11,7 @@
     const dark = preference === 'dark' || (preference === 'system' && system.matches);
     root.dataset.theme = dark ? 'dark' : 'light';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = dark ? '#18201e' : '#f5f6f4';
+    if (meta) meta.content = dark ? '#1a1b26' : '#e1e2e7';
   }
   apply();
   system.addEventListener('change', apply);
